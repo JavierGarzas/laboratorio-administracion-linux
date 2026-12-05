@@ -1,22 +1,33 @@
-# Laboratorio de administración Linux
+# Laboratorio de administración Linux y Kubernetes
 
-Laboratorio académico de **Javier Garzás Calero** sobre redes virtuales, acceso remoto y gestión de servicios en Linux. A partir de dos máquinas en **VirtualBox**, comprueba cómo un cliente llega a un servidor por una red interna y cómo se configura y verifica el servicio **OpenSSH** con **systemd**.
+Proyecto académico de **Javier Garzás Calero**. La demo principal monta un clúster **Kubernetes de tres nodos Ubuntu en VirtualBox**. Parte de un nodo de control, incorpora dos workers y comprueba el clúster ejecutando un pod NGINX.
 
 ```mermaid
 flowchart LR
-    A["VM cliente · 192.168.56.11"] <-->|"Red interna · lab-gar"| B["VM servidor · 192.168.56.10"]
-    B --> C["Adaptador NAT · instalación de paquetes"]
+    subgraph NET["Red compartida de VirtualBox"]
+        CP["k8s-control · API de Kubernetes"]
+        W1["k8s-worker1 · containerd"]
+        W2["k8s-worker2 · containerd"]
+        CP --- W1
+        CP --- W2
+    end
+    CNI["Calico · red de pods"] --- NET
+    APP["Pod NGINX · demo"] -. "Se programa en un worker" .-> NET
 ```
 
-| Componente | Uso en el laboratorio |
+| Tecnología | Papel en la demo |
 | --- | --- |
-| VirtualBox | Red interna entre las máquinas y NAT para descargar paquetes |
-| Linux e iproute2 | Direccionamiento y comprobación de interfaces |
-| OpenSSH | Conexión remota con una cuenta del laboratorio |
-| systemd | Activación, estado y registros del servicio SSH |
+| Ubuntu y VirtualBox | Tres máquinas virtuales con conectividad entre nodos |
+| Linux y systemd | Módulos del kernel, reenvío IP y gestión de servicios |
+| containerd | Runtime de los contenedores |
+| kubeadm, kubelet y kubectl | Inicialización, incorporación de workers y operación del clúster |
+| Calico y NGINX | Red de pods y carga de trabajo para comprobar el despliegue |
 
-## Reproduce el laboratorio
+## Guías
 
-Sigue la [guía de configuración y verificación](laboratorio.md). La guía incluye el direccionamiento de ejemplo, la instalación del servicio y una prueba de conexión desde el cliente.
+- [Demo de Kubernetes con kubeadm](demo-kubernetes.md). Preparación de las máquinas, instalación, incorporación de workers y verificación con NGINX.
+- [Laboratorio de red interna y SSH](laboratorio.md). Práctica complementaria de conectividad, OpenSSH y systemd en dos máquinas virtuales.
 
-Como referencia complementaria de la asignatura se exploró el módulo [puppetlabs-kubernetes](https://github.com/puppetlabs/puppetlabs-kubernetes), desarrollado por Puppet Labs.
+La demo original usó Kubernetes 1.32. La guía conserva esa versión como referencia académica y registra las condiciones de reproducción. [Estado oficial de Kubernetes 1.32](https://kubernetes.io/releases/1.32/).
+
+Referencia complementaria de la asignatura. [Módulo Kubernetes de Puppet Labs](https://github.com/puppetlabs/puppetlabs-kubernetes).
